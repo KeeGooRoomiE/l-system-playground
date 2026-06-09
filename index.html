@@ -3,50 +3,132 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>L-System Visualizer</title>
+  <title>L-System Playground</title>
   <style>
+    /* ============================================
+       DESIGN
+       ============================================ */
+
+    /* Reset & Base */
     * {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
     }
 
+    html {
+      scroll-behavior: smooth;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
       background: #f5f5f5;
       color: #1a1a1a;
-      padding: 20px;
+      line-height: 1.6;
     }
 
     .container {
       max-width: 1200px;
       margin: 0 auto;
+      padding: 0 20px;
     }
 
+    /* Typography */
     h1 {
-      font-size: 28px;
-      margin-bottom: 10px;
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 12px;
       color: #000;
     }
 
-    .subtitle {
+    h2 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      margin-top: 40px;
+      color: #000;
+    }
+
+    h3 {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 12px;
+      color: #1a1a1a;
+    }
+
+    p {
+      margin-bottom: 16px;
+      color: #333;
+    }
+
+    a {
+      color: #0066cc;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    code {
+      background: #f0f0f0;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-family: 'Monaco', monospace;
+      font-size: 13px;
+      color: #0066cc;
+    }
+
+    pre {
+      background: #f0f0f0;
+      padding: 16px;
+      border-radius: 6px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    pre code {
+      background: none;
+      padding: 0;
+      color: #1a1a1a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 20px;
+    }
+
+    table th {
+      background: #f0f0f0;
+      padding: 12px;
+      text-align: left;
+      font-weight: 600;
+      border: 1px solid #ddd;
+    }
+
+    table td {
+      padding: 12px;
+      border: 1px solid #ddd;
+    }
+
+    /* Layout Components */
+    .hero {
+      padding: 60px 20px;
+      text-align: center;
+    }
+
+    .hero h1 {
+      font-size: 40px;
+      margin-bottom: 16px;
+    }
+
+    .hero-subtitle {
+      font-size: 18px;
       color: #666;
       margin-bottom: 30px;
-      font-size: 14px;
-    }
-
-    .main {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 30px;
-      align-items: start;
-    }
-
-    .panel {
-      background: #fff;
-      border: 1px solid #ddd;
-      border-radius: 8px;
-      padding: 20px;
     }
 
     .section {
@@ -62,6 +144,20 @@
       letter-spacing: 0.5px;
     }
 
+    .card {
+      background: #fff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+    }
+
+    .divider {
+      height: 1px;
+      background: #ddd;
+      margin: 40px 0;
+    }
+
+    /* Form Elements */
     .form-group {
       margin-bottom: 12px;
     }
@@ -71,6 +167,7 @@
       font-size: 12px;
       color: #666;
       margin-bottom: 6px;
+      font-weight: 500;
     }
 
     input[type="text"],
@@ -95,10 +192,10 @@
       padding: 0;
       height: 4px;
       cursor: pointer;
-      accent-color: #64c8ff;
+      accent-color: #0066cc;
     }
 
-    .value {
+    .value-display {
       display: inline-block;
       color: #0066cc;
       font-weight: 500;
@@ -128,10 +225,10 @@
     .symbol-ref {
       background: rgba(0, 102, 204, 0.05);
       border-left: 2px solid #0066cc;
-      padding: 10px;
-      margin: 15px 0;
+      padding: 12px;
+      margin: 16px 0;
       border-radius: 4px;
-      font-size: 11px;
+      font-size: 13px;
       line-height: 1.6;
       color: #333;
     }
@@ -141,7 +238,15 @@
       font-weight: 500;
     }
 
-    .presets {
+    /* Grid & Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+      align-items: start;
+    }
+
+    .presets-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
@@ -150,9 +255,9 @@
     .preset-btn {
       padding: 8px;
       font-size: 11px;
-      width: 100%;
     }
 
+    /* Canvas */
     canvas {
       width: 100%;
       height: 600px;
@@ -161,80 +266,419 @@
       border-radius: 8px;
     }
 
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 80px;
+      padding-top: 30px;
+      border-top: 1px solid #ddd;
+      color: #999;
+      font-size: 13px;
+    }
+
+    footer a {
+      color: #0066cc;
+      font-weight: 500;
+    }
+
+    /* Navigation/Breadcrumb */
+    .breadcrumb {
+      color: #999;
+      font-size: 13px;
+      margin-bottom: 30px;
+    }
+
+    .breadcrumb a {
+      color: #0066cc;
+    }
+
+    /* Responsive */
     @media (max-width: 900px) {
-      .main {
+      h1 {
+        font-size: 28px;
+      }
+
+      h2 {
+        font-size: 20px;
+      }
+
+      .hero {
+        padding: 40px 20px;
+      }
+
+      .hero h1 {
+        font-size: 32px;
+      }
+
+      .grid-2 {
         grid-template-columns: 1fr;
       }
+
       canvas {
         height: 400px;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 0 16px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      h2 {
+        font-size: 18px;
+        margin-top: 30px;
+      }
+
+      .hero h1 {
+        font-size: 28px;
+      }
+
+      .hero-subtitle {
+        font-size: 16px;
+      }
+
+      .presets-grid {
+        grid-template-columns: 1fr;
+      }
+
+      canvas {
+        height: 350px;
+      }
+
+      table {
+        font-size: 12px;
+      }
+
+      table th,
+      table td {
+        padding: 8px;
       }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>🌳 L-System Visualizer</h1>
-    <p class="subtitle">Simple rules create complex organic structures</p>
-
-    <div class="main">
-      <div class="panel">
-        <div class="section">
-          <div class="section-title">Axiom (start)</div>
-          <div class="form-group">
-            <input type="text" id="axiom" value="F" placeholder="F">
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section-title">Rule (F →)</div>
-          <div class="form-group">
-            <input type="text" id="rule" value="F[+F]F[-F]F" placeholder="F[+F]F[-F]F">
-          </div>
-        </div>
-
-        <div class="symbol-ref">
-          <strong>Symbols:</strong><br>
-          <code>F</code> draw forward<br>
-          <code>+</code> turn right<br>
-          <code>-</code> turn left<br>
-          <code>[</code> save position<br>
-          <code>]</code> restore position
-        </div>
-
-        <div class="section">
-          <div class="section-title">Parameters</div>
-          <div class="form-group">
-            <label>Angle <span class="value" id="angleVal">25°</span></label>
-            <input type="range" id="angle" min="5" max="90" value="25" step="1">
-          </div>
-          <div class="form-group">
-            <label>Iterations <span class="value" id="iterVal">4</span></label>
-            <input type="range" id="iterations" min="1" max="7" value="4" step="1">
-          </div>
-        </div>
-
-        <div class="section">
-          <button onclick="generate()">🔄 Generate</button>
-          <button onclick="randomize()">🎲 Random</button>
-        </div>
-
-        <div class="section">
-          <div class="section-title">Examples</div>
-          <div class="presets">
-            <button class="preset-btn" onclick="loadPreset(0)">Tree</button>
-            <button class="preset-btn" onclick="loadPreset(1)">Fern</button>
-            <button class="preset-btn" onclick="loadPreset(2)">Bush</button>
-            <button class="preset-btn" onclick="loadPreset(3)">Algae</button>
-            <button class="preset-btn" onclick="loadPreset(4)">Fractal</button>
-          </div>
-        </div>
-      </div>
-
-      <canvas id="canvas"></canvas>
+  <!-- Hero Section -->
+  <div class="hero">
+    <div class="container">
+      <h1>🌳 L-System Playground</h1>
+      <p class="hero-subtitle">Explore how simple rules create complex organic structures</p>
     </div>
+  </div>
 
-    <footer style="text-align: center; margin-top: 50px; padding-top: 30px; border-top: 1px solid #ddd; color: #999; font-size: 13px;">
-      <p>L-System Visualizer by <a href="https://github.com/KeeGooRoomiE" style="color: #0066cc; text-decoration: none; font-weight: 500;">keegooroomie</a></p>
+  <!-- Main Content -->
+  <div class="container">
+    <!-- What Are L-Systems -->
+    <section>
+      <h2>What Are L-Systems?</h2>
+      <p>
+        L-systems were introduced by biologist Aristid Lindenmayer in 1968 to model plant growth. 
+        They use recursive rewriting rules to generate surprisingly complex structures from simple initial conditions.
+      </p>
+      <p>
+        An L-system is defined by four components:
+      </p>
+      <ul style="margin-left: 20px; margin-bottom: 16px;">
+        <li><strong>Axiom</strong> — the initial string</li>
+        <li><strong>Production Rule</strong> — how symbols are replaced</li>
+        <li><strong>Iterations</strong> — how many times rules are applied</li>
+        <li><strong>Angle</strong> — rotation used during drawing</li>
+      </ul>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- How It Works -->
+    <section>
+      <h2>How It Works</h2>
+      <p>A tiny rule can produce thousands of drawing instructions after only a few iterations.</p>
+
+      <h3 style="margin-top: 24px; font-size: 16px;">Example</h3>
+      <pre>Axiom: F
+Rule: F → F[+F]F[-F]F</pre>
+
+      <h3 style="margin-top: 24px; font-size: 16px;">String Expansion</h3>
+      <pre>Iteration 0
+F
+
+Iteration 1
+F[+F]F[-F]F
+
+Iteration 2
+F[+F]F[-F]F[+F[+F]F[-F]F]F[+F]F[-F]F[-F]F[+F]F[-F]F</pre>
+
+      <p>
+        After expansion, the resulting string is interpreted by a turtle graphics renderer 
+        that draws the visual structure.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Symbol Reference -->
+    <section>
+      <h2>Symbol Reference</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Symbol</th>
+            <th>Meaning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>F</code></td>
+            <td>Move forward and draw</td>
+          </tr>
+          <tr>
+            <td><code>A / B</code></td>
+            <td>Alternative drawing symbols</td>
+          </tr>
+          <tr>
+            <td><code>+</code></td>
+            <td>Rotate right by angle</td>
+          </tr>
+          <tr>
+            <td><code>-</code></td>
+            <td>Rotate left by angle</td>
+          </tr>
+          <tr>
+            <td><code>[</code></td>
+            <td>Save current position and angle</td>
+          </tr>
+          <tr>
+            <td><code>]</code></td>
+            <td>Restore saved position and angle</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        The bracket system <code>[</code> and <code>]</code> is what enables branching structures 
+        like trees, bushes, roots, and coral forms.
+      </p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Turtle Graphics -->
+    <section>
+      <h2>Turtle Graphics Model</h2>
+      <p>
+        The renderer maintains the current position (x, y), direction, and a state stack to handle branching.
+      </p>
+
+      <h3 style="margin-top: 24px; font-size: 16px;">Execution Example</h3>
+      <pre>F[+F][-F]</pre>
+
+      <ol style="margin-left: 20px; margin-bottom: 16px;">
+        <li>Draw forward</li>
+        <li>Save position</li>
+        <li>Turn right and draw branch</li>
+        <li>Restore position</li>
+        <li>Turn left and draw another branch</li>
+      </ol>
+
+      <p>This simple mechanism creates hierarchical growth patterns found in nature.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Interactive Playground -->
+    <section>
+      <h2>Try It Yourself</h2>
+      <p style="margin-bottom: 30px;">
+        Modify the axiom, rule, angle, and iterations below. Watch how small changes create dramatically different structures.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section">
+            <div class="section-title">Axiom (start)</div>
+            <div class="form-group">
+              <input type="text" id="axiom" value="F" placeholder="F">
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Rule (F →)</div>
+            <div class="form-group">
+              <input type="text" id="rule" value="F[+F]F[-F]F" placeholder="F[+F]F[-F]F">
+            </div>
+          </div>
+
+          <div class="symbol-ref">
+            <strong>Symbols:</strong><br>
+            <code>F</code> draw forward<br>
+            <code>+</code> turn right<br>
+            <code>-</code> turn left<br>
+            <code>[</code> save position<br>
+            <code>]</code> restore position
+          </div>
+
+          <div class="section">
+            <div class="section-title">Parameters</div>
+            <div class="form-group">
+              <label>Angle <span class="value-display" id="angleVal">25°</span></label>
+              <input type="range" id="angle" min="5" max="90" value="25" step="1">
+            </div>
+            <div class="form-group">
+              <label>Iterations <span class="value-display" id="iterVal">4</span></label>
+              <input type="range" id="iterations" min="1" max="7" value="4" step="1">
+            </div>
+          </div>
+
+          <div class="section">
+            <button onclick="generate()">🔄 Generate</button>
+            <button onclick="randomize()">🎲 Random</button>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Examples</div>
+            <div class="presets-grid">
+              <button class="preset-btn" onclick="loadPreset(0)">Tree</button>
+              <button class="preset-btn" onclick="loadPreset(1)">Fern</button>
+              <button class="preset-btn" onclick="loadPreset(2)">Bush</button>
+              <button class="preset-btn" onclick="loadPreset(3)">Algae</button>
+              <button class="preset-btn" onclick="loadPreset(4)">Fractal</button>
+            </div>
+          </div>
+        </div>
+
+        <canvas id="canvas"></canvas>
+      </div>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Presets Explanation -->
+    <section>
+      <h2>Included Presets</h2>
+
+      <h3>Tree</h3>
+      <pre>Axiom: F
+Rule: F[+F]F[-F]F
+Angle: 25°</pre>
+      <p>Classic symmetric branching structure. Each branch splits into two.</p>
+
+      <h3>Fern</h3>
+      <pre>Axiom: F
+Rule: F[+F][--F][-F]
+Angle: 25°</pre>
+      <p>Asymmetric branching creates leaf-like patterns.</p>
+
+      <h3>Bush</h3>
+      <pre>Axiom: F
+Rule: F[+F][-F]F[-F][+F]F
+Angle: 20°</pre>
+      <p>Dense multi-branch vegetation with complex structure.</p>
+
+      <h3>Algae</h3>
+      <pre>Axiom: A
+Rule: AB</pre>
+      <p>Lindenmayer's original algae model. Shows pure string expansion (Fibonacci pattern).</p>
+
+      <h3>Fractal</h3>
+      <pre>Axiom: F
+Rule: F[+F]F[-F][F]
+Angle: 22°</pre>
+      <p>Balanced recursive branching pattern creating mathematical beauty.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Complexity -->
+    <section>
+      <h2>Exponential Growth</h2>
+      <p>L-systems grow exponentially. Even simple rules produce huge strings:</p>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Iteration</th>
+            <th>Approximate Command Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td>11</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td>61</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td>311</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td>1,561</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td>7,811</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>This is why even tiny rules quickly generate intricate, detailed structures.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Experimentation -->
+    <section>
+      <h2>Things To Experiment With</h2>
+      <p>Try changing these in the playground:</p>
+
+      <ul style="margin-left: 20px; margin-bottom: 16px;">
+        <li>Branch density (more brackets = more branches)</li>
+        <li>Rotation angle (smaller angles = tighter spirals)</li>
+        <li>Iteration count (more iterations = more detail)</li>
+        <li>Rule symmetry (asymmetric rules = organic forms)</li>
+        <li>Nested brackets (enable complex hierarchies)</li>
+      </ul>
+
+      <h3 style="font-size: 16px; margin-top: 20px;">Example Rules</h3>
+      <pre>F[++F][--F]
+F[-F]F[+F]F
+F[+F[-F]]
+F[+F][+F][+F]</pre>
+
+      <p>Small changes often produce dramatically different results.</p>
+    </section>
+
+    <div class="divider"></div>
+
+    <!-- Applications -->
+    <section>
+      <h2>Real-World Applications</h2>
+
+      <h3>Procedural Generation</h3>
+      <p>Trees, vegetation, roots, coral structures, alien flora in video games and movies.</p>
+
+      <h3>Computer Graphics</h3>
+      <p>Fractal art, organic 3D modeling, environmental generation for VFX and games.</p>
+
+      <h3>Scientific Simulation</h3>
+      <p>Plant morphology research, branching system analysis, growth pattern studies in biology.</p>
+
+      <h3>Procedural Content</h3>
+      <p>SpeedTree uses L-systems to generate millions of unique trees with minimal memory overhead.</p>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <p>L-System Playground by <a href="https://github.com/KeeGooRoomiE">keegooroomie</a></p>
+      <p style="margin-top: 12px; font-size: 12px; color: #bbb;">
+        Inspired by Aristid Lindenmayer's work on formal grammars and the beauty of procedural growth
+      </p>
     </footer>
   </div>
 
